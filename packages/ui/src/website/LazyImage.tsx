@@ -1,4 +1,4 @@
-import { ImgHTMLAttributes, useEffect, useRef, useState } from 'react';
+import { ImgHTMLAttributes, type JSX, useEffect, useRef, useState } from 'react';
 
 export interface ILazyImageProps extends ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -32,7 +32,7 @@ export const LazyImage = ({
   threshold = 0.1,
   className = '',
   ...props
-}: ILazyImageProps) => {
+}: ILazyImageProps): JSX.Element => {
   const [imageSrc, setImageSrc] = useState(placeholder);
   const [isLoaded, setIsLoaded] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);

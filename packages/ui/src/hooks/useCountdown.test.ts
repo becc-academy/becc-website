@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -9,8 +9,10 @@ describe('useCountdown', () => {
     const futureDate = new Date(Date.now() + 1000 * 60 * 60 * 24 * 5); // 5 days from now
     const { result } = renderHook(() => useCountdown(futureDate));
 
-    expect(result.current.days).toBeGreaterThan(4);
+    // A few milliseconds pass before the hook runs, so this reads as 4 days 23 hours.
+    expect(result.current.days).toBeGreaterThanOrEqual(4);
     expect(result.current.days).toBeLessThanOrEqual(5);
+    expect(result.current.days * 24 + result.current.hours).toBeGreaterThanOrEqual(119);
     expect(result.current.isExpired).toBe(false);
   });
 
@@ -25,20 +27,23 @@ describe('useCountdown', () => {
     expect(result.current.seconds).toBe(0);
   });
 
-  it('updates countdown every second', async () => {
+  it('updates countdown every second', () => {
     vi.useFakeTimers();
-    const futureDate = new Date(Date.now() + 5000); // 5 seconds from now
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    const futureDate = new Date('2026-01-01T00:00:05Z'); // 5 seconds from now
     const { result } = renderHook(() => useCountdown(futureDate));
 
-    const initialSeconds = result.current.seconds;
+    expect(result.current.seconds).toBe(5);
 
     act(() => {
       vi.advanceTimersByTime(1000);
     });
+    expect(result.current.seconds).toBe(4);
 
-    await waitFor(() => {
-      expect(result.current.seconds).not.toBe(initialSeconds);
+    act(() => {
+      vi.advanceTimersByTime(4000);
     });
+    expect(result.current.isExpired).toBe(true);
 
     vi.useRealTimers();
   });

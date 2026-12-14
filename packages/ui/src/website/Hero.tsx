@@ -1,7 +1,8 @@
-import { motion } from 'framer-motion';
 import React from 'react';
 
 import { cn } from '../lib/utils';
+
+import { SmartImage } from './SmartImage';
 
 export interface IHeroStat {
   value: string;
@@ -22,7 +23,18 @@ export interface IHeroProps {
   };
   images?: string[];
   className?: string;
+  /** Make the hero fill the rest of the screen below the header */
+  fullHeight?: boolean;
 }
+
+// Slightly staggered, organic layout: each photo has its own size and position
+// Inline styles (not Tailwind classes) so each tile always has its own height.
+const TILE_STYLES: React.CSSProperties[] = [
+  { aspectRatio: '10 / 9', transform: 'translateY(12px)' },
+  { aspectRatio: '10 / 9', transform: 'translateY(-8px)' },
+  { aspectRatio: '20 / 19' },
+  { aspectRatio: '20 / 19', marginLeft: '-2%', width: '104%', transform: 'translateY(-14px)' },
+];
 
 export const Hero: React.FC<IHeroProps> = ({
   title,
@@ -32,54 +44,39 @@ export const Hero: React.FC<IHeroProps> = ({
   secondaryButton,
   images,
   className = '',
+  fullHeight = false,
 }) => {
   return (
     <section
-      className={cn('py-20 bg-gradient-to-br', className)}
+      className={cn(
+        'bg-gradient-to-br',
+        fullHeight ? 'min-h-screen-below-header flex items-center py-10 lg:py-6' : 'py-20',
+        className,
+      )}
       style={{
         background: `linear-gradient(to bottom right, var(--background-color), var(--surface-color))`,
       }}
     >
-      <div className="container mx-auto px-4">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <style>{`
-            @keyframes circular-motion-1 {
-              0%, 100% { transform: translate(0, 0) scale(1); }
-              25% { transform: translate(5px, -5px) scale(1.05); }
-              50% { transform: translate(10px, 0) scale(1.1); }
-              75% { transform: translate(5px, 5px) scale(1.05); }
-            }
-
-            @keyframes circular-motion-2 {
-              0%, 100% { transform: translate(0, 0) scale(1); }
-              25% { transform: translate(-5px, 5px) scale(1.05); }
-              50% { transform: translate(-10px, 0) scale(1.1); }
-              75% { transform: translate(-5px, -5px) scale(1.05); }
-            }
-
-            @keyframes circular-motion-3 {
-              0%, 100% { transform: translate(0, 0) scale(1); }
-              25% { transform: translate(5px, 5px) scale(1.05); }
-              50% { transform: translate(0, 10px) scale(1.1); }
-              75% { transform: translate(-5px, 5px) scale(1.05); }
-            }
-
-            @keyframes circular-motion-4 {
-              0%, 100% { transform: translate(0, 0) scale(1); }
-              25% { transform: translate(-5px, -5px) scale(1.05); }
-              50% { transform: translate(0, -10px) scale(1.1); }
-              75% { transform: translate(5px, -5px) scale(1.05); }
-            }
-
-            .animate-circular-1 { animation: circular-motion-1 8s ease-in-out infinite; }
-            .animate-circular-2 { animation: circular-motion-2 8s ease-in-out infinite 2s; }
-            .animate-circular-3 { animation: circular-motion-3 8s ease-in-out infinite 4s; }
-            .animate-circular-4 { animation: circular-motion-4 8s ease-in-out infinite 6s; }
-          `}</style>
+      <div className="container mx-auto w-full px-4">
+        <div
+          className={cn(
+            'grid items-center gap-12 lg:grid-cols-2',
+            fullHeight && 'gap-10 lg:gap-12',
+          )}
+        >
           {/* Content */}
-          <div className="space-y-8 text-left" data-aos="fade-right" data-aos-delay="100">
+          <div
+            className={cn('text-left', fullHeight ? 'space-y-6 xl:space-y-8' : 'space-y-8')}
+            data-aos="fade-right"
+            data-aos-delay="100"
+          >
             <h1
-              className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight"
+              className={cn(
+                'font-bold leading-tight',
+                fullHeight
+                  ? 'text-4xl md:text-5xl lg:text-[clamp(2.5rem,6.5svh,3.75rem)]'
+                  : 'text-4xl md:text-5xl lg:text-6xl',
+              )}
               style={{ color: 'var(--heading-color)' }}
             >
               {title}
@@ -113,7 +110,7 @@ export const Hero: React.FC<IHeroProps> = ({
                 {primaryButton && (
                   <a
                     href={primaryButton.href}
-                    className="px-8 py-4 rounded-lg font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-1"
+                    className="inline-flex h-12 items-center justify-center rounded-lg px-7 font-semibold transition-all duration-300 hover:-translate-y-0.5"
                     style={{
                       backgroundColor: 'var(--accent-color)',
                       color: 'var(--contrast-color)',
@@ -131,7 +128,7 @@ export const Hero: React.FC<IHeroProps> = ({
                 {secondaryButton && (
                   <a
                     href={secondaryButton.href}
-                    className="px-8 py-4 rounded-lg font-semibold transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-1"
+                    className="inline-flex h-12 items-center justify-center rounded-lg border border-black/15 px-7 font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:border-black/30"
                     style={{
                       backgroundColor: 'var(--surface-color)',
                       color: 'var(--default-color)',
@@ -150,19 +147,25 @@ export const Hero: React.FC<IHeroProps> = ({
             )}
           </div>
 
-          {/* Image Grid with Animations */}
+          {/* Image Grid */}
           {images && images.length > 0 && (
-            <div className="grid grid-cols-2 gap-12" data-aos="zoom-in" data-aos-delay="200">
+            <div
+              className={cn(
+                'grid grid-cols-2',
+                fullHeight
+                  ? 'mx-auto w-full max-w-2xl gap-x-5 gap-y-7 lg:max-w-[min(100%,48rem,calc((100svh-var(--header-height)-7rem)*1.1))]'
+                  : 'gap-3 sm:gap-4',
+              )}
+              data-aos="zoom-in"
+              data-aos-delay="200"
+            >
               {images.map((image, index) => (
-                <motion.div
+                <div
                   key={index}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 0.8 }}
-                  transition={{ duration: 0.6, delay: index * 0.15 }}
-                  className={cn(
-                    'rounded-[2rem] overflow-hidden shadow-xl relative group',
-                    `animate-circular-${index + 1}`,
-                  )}
+                  className={cn('group relative overflow-hidden rounded-[1.75rem]')}
+                  style={
+                    fullHeight ? TILE_STYLES[index % TILE_STYLES.length] : { aspectRatio: '1 / 1' }
+                  }
                 >
                   <div
                     className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
@@ -170,13 +173,14 @@ export const Hero: React.FC<IHeroProps> = ({
                       background: `linear-gradient(to bottom right, var(--accent-color)33, var(--accent-color)33)`,
                     }}
                   />
-                  <img
+                  <SmartImage
                     src={image}
-                    alt={`BECC Academy student learning ${index + 1}`}
-                    className="w-full h-full object-cover object-center"
-                    loading={index < 2 ? 'eager' : 'lazy'}
+                    alt={`Becc Academy student learning ${index + 1}`}
+                    className="absolute inset-0 h-full w-full object-cover object-center"
+                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+                    priority
                   />
-                </motion.div>
+                </div>
               ))}
             </div>
           )}

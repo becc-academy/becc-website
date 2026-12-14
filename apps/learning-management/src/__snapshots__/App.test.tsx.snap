@@ -1,0 +1,21 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`App > should match snapshot 1`] = `
+<div>
+  <div
+    class="app"
+  >
+    <h1>
+      Becc Learning Management System
+    </h1>
+    <p>
+      Welcome to the Learning Management System
+    </p>
+    <button
+      class="button button--primary button--md "
+    >
+      Get Started
+    </button>
+  </div>
+</div>
+`;

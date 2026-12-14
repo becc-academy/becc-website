@@ -324,12 +324,21 @@ export const viewportConfig = {
 };
 
 // Reduced motion support
-export const prefersReducedMotion = () => {
+export const prefersReducedMotion = (): boolean => {
   if (typeof window === 'undefined') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 };
 
-export const getAnimationProps = (variants: Variants) => {
+export const getAnimationProps = (
+  variants: Variants,
+):
+  | Record<string, never>
+  | {
+      initial: string;
+      whileInView: string;
+      viewport: typeof viewportConfig;
+      variants: Variants;
+    } => {
   if (prefersReducedMotion()) {
     return {};
   }

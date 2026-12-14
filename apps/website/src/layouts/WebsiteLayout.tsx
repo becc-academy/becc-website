@@ -5,6 +5,8 @@ import { Toaster } from 'sonner';
 
 import { BeccFooter, Header, ScrollToTop } from '@becc/ui';
 
+import WhatsAppButton from '@/components/WhatsAppButton';
+
 const navigation = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
@@ -15,11 +17,23 @@ const navigation = [
 ];
 
 const WebsiteLayout = (): JSX.Element => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
+  // Scroll to the section named in the URL (e.g. /services#youth), otherwise to the top
   useEffect(() => {
+    if (hash) {
+      const frame = requestAnimationFrame(() => {
+        document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [pathname]);
+    return undefined;
+  }, [pathname, hash]);
 
   const navLinks = navigation.map((link) => ({
     ...link,
@@ -29,13 +43,14 @@ const WebsiteLayout = (): JSX.Element => {
   return (
     <>
       <Header
-        logo={{ src: '/assets/img/logo.png', alt: 'BECC Academy' }}
-        siteName="BECC Academy"
+        logo={{ src: '/assets/img/logo.png', alt: 'Becc Academy' }}
+        siteName="Becc Academy"
         navLinks={navLinks}
       />
       <Outlet />
       <BeccFooter />
       <ScrollToTop />
+      <WhatsAppButton />
       <Toaster position="top-right" richColors closeButton />
     </>
   );

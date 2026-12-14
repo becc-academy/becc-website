@@ -14,6 +14,10 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { SmartImage } from '@becc/ui';
+
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { formatEventDate, isPastEvent } from '@/utils/eventDates';
 
 interface IEventDetails {
   id: string;
@@ -24,6 +28,8 @@ interface IEventDetails {
   title: string;
   description: string;
   fullDescription: string;
+  /** Short write-up shown instead of the description once the event has taken place */
+  recap?: string;
   location: string;
   participants: string;
   registrationLink: string;
@@ -44,10 +50,12 @@ const eventDetailsData: Record<string, IEventDetails> = {
       'A day of introduction to Data Analysis, where Participants will be taught how to prepare and position themselves as Data Analysts, from beginners to advance.',
     fullDescription:
       'Join us for an intensive, hands-on data analysis workshop designed to transform beginners into proficient data analysts. This comprehensive program covers everything from data collection and cleaning to advanced visualization and statistical analysis. Our expert instructors will guide you through real-world datasets and industry-standard tools.',
+    recap:
+      'On 22 November 2025, Becc Academy hosted the Humble Data Workshop, a full-day virtual introduction to data analysis for beginners. Participants worked through real-world datasets, learned how to clean and visualise data, covered the basics of statistical analysis, and got practical guidance on starting a career as a data analyst.',
     location: 'Virtual Event',
     participants: 'Open to all',
     registrationLink: 'https://forms.gle/example-registration',
-    organizer: 'BECC Academy Data Science Department',
+    organizer: 'Becc Academy Data Science Department',
     highlights: [
       'Introduction to Data Analysis fundamentals',
       'Hands-on practice with real-world datasets',
@@ -74,10 +82,12 @@ const eventDetailsData: Record<string, IEventDetails> = {
       'Join us for our annual general meeting to review achievements, discuss plans, and celebrate our community success together.',
     fullDescription:
       'Our Annual General Meeting is a celebration of achievements and a platform for planning the future. Join fellow members, stakeholders, and supporters as we reflect on the past year, share success stories, and outline our vision for the coming year. This is your opportunity to engage, contribute ideas, and network with like-minded individuals.',
-    location: 'University Grand Hall',
-    participants: '150+ Expected',
+    recap:
+      "On 22 December 2025, members, stakeholders and supporters of Becc Academy came together for our General Annual Meeting. We looked back on the year's achievements, shared success stories from our learners, and set out our plans for the year ahead.",
+    location: '',
+    participants: 'Members and stakeholders',
     registrationLink: 'https://forms.gle/example-agm',
-    organizer: 'BECC Academy Board of Directors',
+    organizer: 'Becc Academy Board of Directors',
     highlights: [
       'Annual achievements review',
       'Financial report presentation',
@@ -106,7 +116,7 @@ const eventDetailsData: Record<string, IEventDetails> = {
     location: 'Main Auditorium',
     participants: '200+ Expected',
     registrationLink: 'https://forms.gle/example-career',
-    organizer: 'BECC Academy Career Services',
+    organizer: 'Becc Academy Career Services',
     highlights: [
       'Resume and cover letter workshop',
       'Interview preparation techniques',
@@ -135,7 +145,7 @@ const eventDetailsData: Record<string, IEventDetails> = {
     location: 'Sports Complex',
     participants: '500+ Athletes',
     registrationLink: 'https://forms.gle/example-sports',
-    organizer: 'BECC Academy Sports Department',
+    organizer: 'Becc Academy Sports Department',
     highlights: [
       'Track and field events',
       'Basketball, volleyball, and football tournaments',
@@ -165,7 +175,7 @@ const eventDetailsData: Record<string, IEventDetails> = {
     location: 'Art Gallery',
     participants: 'Open to public',
     registrationLink: 'https://forms.gle/example-art',
-    organizer: 'BECC Academy Arts Department',
+    organizer: 'Becc Academy Arts Department',
     highlights: [
       'Paintings and drawings exhibition',
       'Sculpture displays',
@@ -188,30 +198,46 @@ const EventDetailsPage = (): JSX.Element => {
   const [isSaved, setIsSaved] = useState(false);
 
   const event = eventId ? eventDetailsData[eventId] : null;
+  usePageMeta({
+    title: event ? event.title : 'Event Not Found',
+    description: event
+      ? event.description
+      : 'The event you are looking for does not exist or has been removed.',
+    path: `/events/${eventId ?? ''}`,
+    noIndex: !event,
+  });
 
   if (!event) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--background-color)' }}>
-          <div className="text-center">
-            <h2 className="text-3xl font-bold mb-4" style={{ color: 'var(--heading-color)' }}>Event Not Found</h2>
-            <p className="mb-6" style={{ color: 'var(--default-color)' }}>
-              The event you are looking for does not exist or has been removed.
-            </p>
-            <motion.button
-              onClick={() => {
-                void navigate('/events');
-              }}
-              className="px-6 py-3 bg-becc-accent text-white rounded-lg font-semibold transition-colors inline-flex items-center"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <ArrowLeft className="w-5 h-5 mr-2" />
-              Back to Events
-            </motion.button>
-          </div>
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ backgroundColor: 'var(--background-color)' }}
+      >
+        <div className="text-center">
+          <h2 className="text-3xl font-bold mb-4" style={{ color: 'var(--heading-color)' }}>
+            Event Not Found
+          </h2>
+          <p className="mb-6" style={{ color: 'var(--default-color)' }}>
+            The event you are looking for does not exist or has been removed.
+          </p>
+          <motion.button
+            onClick={() => {
+              void navigate('/events');
+            }}
+            className="px-6 py-3 bg-becc-accent text-white rounded-lg font-semibold transition-colors inline-flex items-center"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <ArrowLeft className="w-5 h-5 mr-2" />
+            Back to Events
+          </motion.button>
+        </div>
       </div>
     );
   }
+
+  const isPast = isPastEvent(event.date);
+  const displayDate = formatEventDate(event.date);
 
   const handleRegister = (): void => {
     window.open(event.registrationLink, '_blank', 'noopener,noreferrer');
@@ -260,9 +286,10 @@ const EventDetailsPage = (): JSX.Element => {
         className="pointer-events-none absolute inset-x-0 top-0 h-[32rem] overflow-hidden sm:h-[36rem]"
         aria-hidden="true"
       >
-        <img
+        <SmartImage
           src={event.image}
           alt=""
+          priority
           className="h-full w-full scale-105 object-cover opacity-60 blur-md"
         />
         <div className="absolute inset-0 bg-white/35" />
@@ -288,32 +315,42 @@ const EventDetailsPage = (): JSX.Element => {
           transition={{ duration: 0.45 }}
         >
           <div className="relative overflow-hidden rounded-[1.75rem] border-4 border-white bg-gray-100 shadow-[0_18px_50px_rgba(20,24,32,0.14)]">
-            <img
+            <SmartImage
               src={event.image}
               alt={event.title}
+              priority
               className="h-[18rem] w-full object-cover sm:h-[25rem]"
             />
             <span className="absolute right-4 top-4 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-becc-accent shadow-sm sm:right-5 sm:top-5">
               {event.category.label}
             </span>
+            {isPast && (
+              <span className="absolute left-4 top-4 rounded-full bg-black/75 px-3 py-1.5 text-xs font-bold text-white shadow-sm sm:left-5 sm:top-5">
+                Past event
+              </span>
+            )}
           </div>
 
           <header className="px-1 pb-6 pt-7 sm:px-0">
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-black/55">
               <span className="inline-flex items-center gap-1.5">
                 <Calendar className="h-4 w-4 text-becc-accent" />
-                {event.date.month} {event.date.day}, {event.date.year}
+                {displayDate}
               </span>
               <span aria-hidden="true">•</span>
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-4 w-4 text-becc-accent" />
                 {event.time}
               </span>
-              <span aria-hidden="true">•</span>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-becc-accent" />
-                {event.location}
-              </span>
+              {event.location && (
+                <>
+                  <span aria-hidden="true">•</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-4 w-4 text-becc-accent" />
+                    {event.location}
+                  </span>
+                </>
+              )}
             </div>
 
             <h1
@@ -327,14 +364,16 @@ const EventDetailsPage = (): JSX.Element => {
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleRegister}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-becc-accent px-6 text-sm font-bold text-white transition-colors hover:bg-becc-accent/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-becc-accent"
-              >
-                Register now
-                <ExternalLink className="h-4 w-4" />
-              </button>
+              {!isPast && (
+                <button
+                  type="button"
+                  onClick={handleRegister}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-becc-accent px-6 text-sm font-bold text-white transition-colors hover:bg-becc-accent/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-becc-accent"
+                >
+                  Register now
+                  <ExternalLink className="h-4 w-4" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -345,69 +384,97 @@ const EventDetailsPage = (): JSX.Element => {
                 <Share2 className="h-4 w-4" />
                 Share
               </button>
-              <button
-                type="button"
-                onClick={() => setIsSaved((saved) => !saved)}
-                className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors ${
-                  isSaved
-                    ? 'border-becc-accent bg-becc-accent/5 text-becc-accent'
-                    : 'border-black/10 bg-white text-black/70 hover:border-becc-accent/30 hover:text-becc-accent'
-                }`}
-              >
-                <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
-                {isSaved ? 'Saved' : 'Save'}
-              </button>
+              {!isPast && (
+                <button
+                  type="button"
+                  onClick={() => setIsSaved((saved) => !saved)}
+                  className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold transition-colors ${
+                    isSaved
+                      ? 'border-becc-accent bg-becc-accent/5 text-becc-accent'
+                      : 'border-black/10 bg-white text-black/70 hover:border-becc-accent/30 hover:text-becc-accent'
+                  }`}
+                >
+                  <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
+                  {isSaved ? 'Saved' : 'Save'}
+                </button>
+              )}
             </div>
           </header>
 
           <nav className="flex gap-7 border-b border-black/10" aria-label="Event details sections">
-            <a className="border-b-2 border-becc-accent pb-3 text-sm font-bold text-becc-accent" href="#details">
-              Details
+            <a
+              className="border-b-2 border-becc-accent pb-3 text-sm font-bold text-becc-accent"
+              href="#details"
+            >
+              {isPast ? 'Recap' : 'Details'}
             </a>
-            <a className="pb-3 text-sm font-medium text-black/45 transition-colors hover:text-becc-accent" href="#highlights">
+            <a
+              className="pb-3 text-sm font-medium text-black/45 transition-colors hover:text-becc-accent"
+              href="#highlights"
+            >
               Highlights
             </a>
-            <a className="pb-3 text-sm font-medium text-black/45 transition-colors hover:text-becc-accent" href="#requirements">
-              Requirements
-            </a>
+            {!isPast && (
+              <a
+                className="pb-3 text-sm font-medium text-black/45 transition-colors hover:text-becc-accent"
+                href="#requirements"
+              >
+                Requirements
+              </a>
+            )}
           </nav>
 
           <section id="details" className="scroll-mt-28 border-b border-black/10 py-8">
             <span className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-becc-accent">
-              Description
+              {isPast ? 'Event recap' : 'Description'}
             </span>
             <p className="mb-0 max-w-4xl text-base leading-8 text-black/70">
-              {event.fullDescription}
+              {isPast && event.recap ? event.recap : event.fullDescription}
             </p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
-                { icon: Calendar, label: 'Date', value: `${event.date.month} ${event.date.day}, ${event.date.year}` },
+                { icon: Calendar, label: 'Date', value: displayDate },
                 { icon: Clock, label: 'Time', value: event.time },
                 { icon: MapPin, label: 'Location', value: event.location },
-                { icon: Users, label: 'Attendance', value: event.participants },
-              ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="rounded-xl border border-black/[0.07] bg-[#f7f7f5] p-4">
-                  <Icon className="mb-3 h-5 w-5 text-becc-accent" />
-                  <span className="block text-xs font-semibold uppercase tracking-wide text-black/40">
-                    {label}
-                  </span>
-                  <span className="mt-1 block text-sm font-semibold" style={{ color: 'var(--heading-color)' }}>
-                    {value}
-                  </span>
-                </div>
-              ))}
+                {
+                  icon: Users,
+                  label: isPast ? 'Who attended' : 'Attendance',
+                  value: event.participants,
+                },
+              ]
+                .filter(({ value }) => value !== '')
+                .map(({ icon: Icon, label, value }) => (
+                  <div
+                    key={label}
+                    className="rounded-xl border border-black/[0.07] bg-[#f7f7f5] p-4"
+                  >
+                    <Icon className="mb-3 h-5 w-5 text-becc-accent" />
+                    <span className="block text-xs font-semibold uppercase tracking-wide text-black/40">
+                      {label}
+                    </span>
+                    <span
+                      className="mt-1 block text-sm font-semibold"
+                      style={{ color: 'var(--heading-color)' }}
+                    >
+                      {value}
+                    </span>
+                  </div>
+                ))}
             </div>
           </section>
 
-          <div className="grid gap-10 py-8 md:grid-cols-2">
+          <div className={`grid gap-10 py-8 ${isPast ? '' : 'md:grid-cols-2'}`}>
             <section id="highlights" className="scroll-mt-28">
               <h2 className="mb-5 text-xl font-bold" style={{ color: 'var(--heading-color)' }}>
-                Event highlights
+                {isPast ? 'What we covered' : 'Event highlights'}
               </h2>
               <ul className="space-y-3">
                 {event.highlights.map((highlight) => (
-                  <li key={highlight} className="flex items-start gap-3 text-sm leading-relaxed text-black/70">
+                  <li
+                    key={highlight}
+                    className="flex items-start gap-3 text-sm leading-relaxed text-black/70"
+                  >
                     <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-becc-accent" />
                     {highlight}
                   </li>
@@ -415,19 +482,24 @@ const EventDetailsPage = (): JSX.Element => {
               </ul>
             </section>
 
-            <section id="requirements" className="scroll-mt-28">
-              <h2 className="mb-5 text-xl font-bold" style={{ color: 'var(--heading-color)' }}>
-                What to know
-              </h2>
-              <ul className="space-y-3">
-                {event.requirements.map((requirement) => (
-                  <li key={requirement} className="flex items-start gap-3 text-sm leading-relaxed text-black/70">
-                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-becc-accent" />
-                    {requirement}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {!isPast && (
+              <section id="requirements" className="scroll-mt-28">
+                <h2 className="mb-5 text-xl font-bold" style={{ color: 'var(--heading-color)' }}>
+                  What to know
+                </h2>
+                <ul className="space-y-3">
+                  {event.requirements.map((requirement) => (
+                    <li
+                      key={requirement}
+                      className="flex items-start gap-3 text-sm leading-relaxed text-black/70"
+                    >
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-becc-accent" />
+                      {requirement}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
 
           <footer className="flex flex-col gap-2 rounded-xl border border-black/[0.07] bg-[#f7f7f5] p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -439,7 +511,7 @@ const EventDetailsPage = (): JSX.Element => {
                 {event.organizer}
               </span>
             </div>
-            <span className="text-sm font-semibold text-becc-accent">BECC Academy Event</span>
+            <span className="text-sm font-semibold text-becc-accent">Becc Academy Event</span>
           </footer>
         </motion.article>
       </div>

@@ -5,6 +5,8 @@ import { Quote, Star } from 'lucide-react';
 import { fadeInUp, scaleIn } from '../lib/animations';
 import { cn } from '../lib/utils';
 
+import { SmartImage } from './SmartImage';
+
 export interface ITestimonialCardProps {
   image: string;
   name: string;
@@ -40,14 +42,12 @@ export const TestimonialCard: React.FC<ITestimonialCardProps> = ({
     >
       {/* Header with Image and Rating */}
       <div className="flex items-center justify-between mb-6">
-        <motion.img
+        <SmartImage
           src={image}
           alt={name}
           className="w-16 h-16 rounded-full object-cover border-2"
           style={{ borderColor: 'var(--accent-color)33' }}
           loading="lazy"
-          whileHover={{ scale: 1.1, rotate: 5 }}
-          transition={{ type: 'spring', stiffness: 300 }}
         />
         <motion.div
           className="flex space-x-1"
@@ -65,13 +65,12 @@ export const TestimonialCard: React.FC<ITestimonialCardProps> = ({
               transition={{ delay: delay + 0.3 + index * 0.1, type: 'spring' }}
             >
               <Star
-                className={cn(
-                  'w-4 h-4',
+                className={cn('w-4 h-4', index < rating ? 'text-yellow-400 fill-yellow-400' : '')}
+                style={
                   index < rating
-                    ? 'text-yellow-400 fill-yellow-400'
-                    : '',
-                )}
-                style={index < rating ? undefined : { color: 'var(--default-color)', fill: 'var(--default-color)' }}
+                    ? undefined
+                    : { color: 'var(--default-color)', fill: 'var(--default-color)' }
+                }
               />
             </motion.div>
           ))}

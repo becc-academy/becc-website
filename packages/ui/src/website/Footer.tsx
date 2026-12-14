@@ -4,6 +4,8 @@ import { ChevronRight, LucideIcon, Mail, MapPin, Phone } from 'lucide-react';
 
 import { cn } from '../lib/utils';
 
+import { SmartImage } from './SmartImage';
+
 export interface ISocialLink {
   icon: LucideIcon;
   href: string;
@@ -72,13 +74,13 @@ export const Footer: React.FC<IFooterProps> = ({
         <div className="grid gap-10 py-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-12">
           <div className="max-w-sm lg:col-span-5 lg:border-r lg:border-black/10 lg:pr-12">
             {logo && (
-              <Link to="/" onClick={scrollToTop} className="inline-block rounded-lg bg-white p-2">
-                <img src={logo.src} alt={logo.alt} className="h-12 w-auto" />
+              <Link to="/" onClick={scrollToTop} className="inline-block">
+                <SmartImage src={logo.src} alt={logo.alt} className="h-12 w-auto" noSkeleton />
               </Link>
             )}
             <p className="mt-5 text-base leading-7 text-black/60">
-              Practical digital, creative, and entrepreneurial education for learners ready to
-              shape what comes next.
+              Practical digital, creative, and entrepreneurial education for learners ready to shape
+              what comes next.
             </p>
           </div>
 
@@ -95,7 +97,7 @@ export const Footer: React.FC<IFooterProps> = ({
                   <li key={link.label}>
                     <Link
                       to={link.href}
-                      onClick={scrollToTop}
+                      onClick={link.href.includes('#') ? undefined : scrollToTop}
                       className="group inline-flex items-center gap-3 text-sm font-semibold transition-colors hover:text-becc-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-becc-accent"
                       style={{ color: 'var(--heading-color)' }}
                     >
@@ -125,7 +127,10 @@ export const Footer: React.FC<IFooterProps> = ({
                 </span>
               )}
               {contact.phone && (
-                <a className="flex items-center gap-3 hover:text-becc-accent" href="tel:+233201233215">
+                <a
+                  className="flex items-center gap-3 hover:text-becc-accent"
+                  href="tel:+233201233215"
+                >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-becc-accent">
                     <Phone className="h-4 w-4" />
                   </span>
@@ -149,7 +154,9 @@ export const Footer: React.FC<IFooterProps> = ({
 
         <div className="flex flex-col-reverse gap-5 border-t border-black/10 py-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-xs text-black/50">
-            <span>&copy; {currentYear} {copyright.text}. All rights reserved.</span>
+            <span>
+              &copy; {currentYear} {copyright.text}. All rights reserved.
+            </span>
             {credits && (
               <span className="ml-1">
                 {credits.link ? (

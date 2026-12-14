@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, type HTMLMotionProps } from 'framer-motion';
+import { type HTMLMotionProps, motion } from 'framer-motion';
 
 import { buttonTap, glowHover } from '../lib/animations';
 
@@ -30,7 +30,7 @@ export const Button: React.FC<IButtonProps> = ({
     ghost: '',
   };
 
-  const getVariantStyles = (variant: string) => {
+  const getVariantStyles = (variant: string): React.CSSProperties => {
     switch (variant) {
       case 'primary':
         return {
@@ -56,7 +56,7 @@ export const Button: React.FC<IButtonProps> = ({
     }
   };
 
-  const getHoverStyles = (variant: string) => {
+  const getHoverStyles = (variant: string): React.CSSProperties => {
     switch (variant) {
       case 'primary':
         return { backgroundColor: 'var(--accent-color)' };

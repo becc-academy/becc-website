@@ -1,41 +1,38 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { sessionStorage, storage } from '../storage';
 import { useLocalStorage } from './useLocalStorage';
 
 describe('useLocalStorage', () => {
-  const defaultProps = {};
-
-  it('should render without crashing', () => {
-    const { container } = render(<useLocalStorage {...defaultProps} />);
-    expect(container).toBeInTheDocument();
+  afterEach(async () => {
+    await storage.clear(sessionStorage);
   });
 
-  it('should render with all required props', () => {
-    render(<useLocalStorage {...defaultProps} />);
-    // TODO: Add assertions for rendered content
-    // expect(screen.getByText(/test/i)).toBeInTheDocument();
+  it('starts with the initial value when nothing is stored', () => {
+    const { result } = renderHook(() => useLocalStorage('theme', 'light', sessionStorage));
+    expect(result.current[0]).toBe('light');
   });
 
-  it('should manage internal state correctly', () => {
-    render(<useLocalStorage {...defaultProps} />);
-    // TODO: Add state-related assertions
+  it('loads a value that was stored earlier', async () => {
+    await storage.set('theme', 'dark', sessionStorage);
+    const { result } = renderHook(() => useLocalStorage('theme', 'light', sessionStorage));
+    await waitFor(() => expect(result.current[0]).toBe('dark'));
   });
 
-  it('should handle side effects', async () => {
-    render(<useLocalStorage {...defaultProps} />);
-    // TODO: Add effect-related assertions
-    // You may need to use waitFor for async effects
-  });
+  it('saves and removes values', async () => {
+    const { result } = renderHook(() => useLocalStorage('count', 0, sessionStorage));
 
-  it('should be accessible', () => {
-    const { container } = render(<useLocalStorage {...defaultProps} />);
-    // TODO: Add accessibility assertions
-    // You can use jest-axe for comprehensive a11y testing
-  });
+    await act(async () => {
+      await result.current[1](5);
+    });
+    expect(result.current[0]).toBe(5);
+    expect(await storage.get('count', sessionStorage)).toBe(5);
 
-  it('should match snapshot', () => {
-    const { container } = render(<useLocalStorage {...defaultProps} />);
-    expect(container).toMatchSnapshot();
+    await act(async () => {
+      await result.current[2]();
+    });
+    expect(result.current[0]).toBe(0);
+    expect(await storage.get('count', sessionStorage)).toBeNull();
   });
 });
