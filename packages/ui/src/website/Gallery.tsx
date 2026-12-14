@@ -2,6 +2,8 @@ import React from 'react';
 
 import { cn } from '../lib/utils';
 
+import { SmartImage } from './SmartImage';
+
 export interface IGalleryImage {
   src: string;
   alt: string;
@@ -27,7 +29,7 @@ export const Gallery: React.FC<IGalleryProps> = ({ images, className = '' }) => 
           data-aos="zoom-in"
           data-aos-delay={index * 100}
         >
-          <img
+          <SmartImage
             src={image.src}
             alt={image.alt}
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"

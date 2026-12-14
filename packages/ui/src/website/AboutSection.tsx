@@ -4,6 +4,7 @@ import { Eye, Target } from 'lucide-react';
 
 import { cn } from '../lib/utils';
 
+import { SmartImage } from './SmartImage';
 import { ITab, TabbedCard } from './TabbedCard';
 
 export interface IAboutSectionProps {
@@ -55,7 +56,12 @@ export const AboutSection: React.FC<IAboutSectionProps> = ({
   }
 
   return (
-    <section className={cn('py-20', className)} style={{ background: 'linear-gradient(to bottom, var(--surface-color), var(--background-color))' }}>
+    <section
+      className={cn('py-20', className)}
+      style={{
+        background: 'linear-gradient(to bottom, var(--surface-color), var(--background-color))',
+      }}
+    >
       <div className="container mx-auto px-4">
         <div className="grid lg:grid-cols-2 gap-16 items-start">
           {/* Content */}
@@ -68,13 +74,18 @@ export const AboutSection: React.FC<IAboutSectionProps> = ({
           >
             {eyebrow && (
               <div className="inline-block">
-                <span className="px-4 py-2 bg-becc-accent text-white text-sm font-semibold rounded-full shadow-lg">
+                <span className="px-4 py-2 bg-becc-accent text-white text-sm font-semibold rounded-full">
                   {eyebrow}
                 </span>
               </div>
             )}
 
-            <h2 className="text-4xl md:text-5xl font-bold leading-tight" style={{ color: 'var(--heading-color)' }}>{title}</h2>
+            <h2
+              className="text-4xl md:text-5xl font-bold leading-tight"
+              style={{ color: 'var(--heading-color)' }}
+            >
+              {title}
+            </h2>
 
             <div className="space-y-6">
               {descriptions.map((desc, index) => (
@@ -112,9 +123,11 @@ export const AboutSection: React.FC<IAboutSectionProps> = ({
               <div className="relative group">
                 <div className="absolute inset-0 bg-gradient-to-br from-becc-accent/20 to-becc-accent/20 rounded-2xl transform rotate-3 group-hover:rotate-6 transition-transform duration-300" />
                 <div className="relative rounded-2xl overflow-hidden shadow-2xl">
-                  <img
+                  <SmartImage
                     src={image}
                     alt={title}
+                    width={960}
+                    height={640}
                     className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />

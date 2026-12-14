@@ -1,3 +1,4 @@
+import { fixupPluginRules } from '@eslint/compat';
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import react from 'eslint-plugin-react';
@@ -62,10 +63,10 @@ export default tseslint.config(
 
     plugins: {
       '@typescript-eslint': tseslint.plugin,
-      react,
+      react: fixupPluginRules(react),
       'react-hooks': reactHooks,
-      'jsx-a11y': jsxA11y,
-      import: importPlugin,
+      'jsx-a11y': fixupPluginRules(jsxA11y),
+      import: fixupPluginRules(importPlugin),
       'simple-import-sort': simpleImportSort,
     },
 

@@ -5,6 +5,8 @@ import { ArrowRight, Award, Calendar, GraduationCap, Users } from 'lucide-react'
 import { fadeInUp, glowHover } from '../lib/animations';
 import { cn } from '../lib/utils';
 
+import { SmartImage } from './SmartImage';
+
 export interface IProgramCardProps {
   image: string;
   title: string;
@@ -16,7 +18,13 @@ export interface IProgramCardProps {
     students?: string;
     successRate?: string;
   };
+  /** e.g. "Free", "GH₵200 per month" or "To be confirmed" */
+  fee?: string;
+  /** e.g. "10 January 2027" or "To be confirmed" */
+  nextIntake?: string;
   onLearnMore?: () => void;
+  /** Label for the action button. Defaults to "Get in Touch". */
+  actionLabel?: string;
   className?: string;
   delay?: number;
 }
@@ -29,13 +37,19 @@ export const ProgramCard: React.FC<IProgramCardProps> = ({
   level,
   badge,
   stats,
+  fee,
+  nextIntake,
   onLearnMore,
+  actionLabel = 'Get in Touch',
   className = '',
   delay = 0,
 }) => {
   return (
     <motion.div
-      className={cn('flex h-full flex-col overflow-hidden rounded-2xl shadow-lg', className)}
+      className={cn(
+        'flex h-full flex-col overflow-hidden rounded-2xl shadow-[0_2px_10px_rgba(20,24,32,0.06)]',
+        className,
+      )}
       style={{ backgroundColor: 'var(--surface-color)' }}
       initial="hidden"
       whileInView="visible"
@@ -45,12 +59,7 @@ export const ProgramCard: React.FC<IProgramCardProps> = ({
     >
       {/* Image Section */}
       <div className="relative overflow-hidden">
-        <motion.img
-          src={image}
-          alt={title}
-          className="w-full h-48 object-cover"
-          loading="lazy"
-        />
+        <SmartImage src={image} alt={title} className="w-full h-48 object-cover" />
         {badge && (
           <motion.div
             className="absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-semibold"
@@ -113,6 +122,27 @@ export const ProgramCard: React.FC<IProgramCardProps> = ({
           </div>
         </div>
 
+        {(fee ?? nextIntake) && (
+          <dl className="mb-4 grid grid-cols-2 gap-3 rounded-xl border border-black/5 bg-black/[0.02] p-3 text-sm">
+            {fee && (
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-black/50">Fee</dt>
+                <dd className="font-semibold" style={{ color: 'var(--heading-color)' }}>
+                  {fee}
+                </dd>
+              </div>
+            )}
+            {nextIntake && (
+              <div>
+                <dt className="text-xs uppercase tracking-wide text-black/50">Next intake</dt>
+                <dd className="font-semibold" style={{ color: 'var(--heading-color)' }}>
+                  {nextIntake}
+                </dd>
+              </div>
+            )}
+          </dl>
+        )}
+
         {/* Action Button */}
         {onLearnMore && (
           <motion.button
@@ -131,7 +161,7 @@ export const ProgramCard: React.FC<IProgramCardProps> = ({
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
-            Get in Touch
+            {actionLabel}
             <motion.div animate={{ x: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}>
               <ArrowRight className="w-4 h-4 ml-2" />
             </motion.div>
@@ -174,7 +204,7 @@ export const ProgramItem: React.FC<IProgramItemProps> = ({
     >
       {/* Icon/Image */}
       <div className="flex-shrink-0">
-        <img src={image} alt={title} className="w-20 h-20 object-cover rounded-lg" loading="lazy" />
+        <SmartImage src={image} alt={title} className="w-20 h-20 object-cover rounded-lg" />
       </div>
 
       {/* Content */}

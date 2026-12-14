@@ -16,9 +16,6 @@ export const Input: React.FC<IInputProps> = ({
   ...props
 }) => {
   const widthStyle = fullWidth ? 'w-full' : '';
-  const errorStyle = error
-    ? 'border-red-500 focus:ring-red-500'
-    : '';
 
   return (
     <div className={widthStyle}>

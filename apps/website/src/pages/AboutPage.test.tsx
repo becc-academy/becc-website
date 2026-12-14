@@ -1,46 +1,45 @@
-import { render, screen } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+
+import { renderRoute } from '@/test/renderRoute';
 
 import AboutPage from './AboutPage';
 
-const renderWithRouter = (component: React.ReactElement) => {
-  return render(<BrowserRouter>{component}</BrowserRouter>);
-};
-
 describe('AboutPage', () => {
-  it('renders without crashing', () => {
-    renderWithRouter(<AboutPage />);
-    expect(screen.getByText(/About/i)).toBeInTheDocument();
+  it('shows the page heading and title', () => {
+    renderRoute(<AboutPage />, '/about');
+    expect(screen.getByRole('heading', { level: 1, name: 'About' })).toBeInTheDocument();
+    expect(document.title).toBe('About Us | Becc Academy');
   });
 
-  it('displays Our Story section', () => {
-    renderWithRouter(<AboutPage />);
-    expect(screen.getByText(/Educating Minds, Inspiring Hearts/i)).toBeInTheDocument();
+  it('shows our story, mission, vision and values', () => {
+    renderRoute(<AboutPage />, '/about');
+    expect(
+      screen.getByRole('heading', { name: /Educating Minds, Inspiring Hearts/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Our Mission' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Our Vision' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Core Values' })).toBeInTheDocument();
   });
 
-  it('displays mission and vision cards', () => {
-    renderWithRouter(<AboutPage />);
-    expect(screen.getByText(/Our Mission/i)).toBeInTheDocument();
-    expect(screen.getByText(/Our Vision/i)).toBeInTheDocument();
+  it('uses "experiential learning" and makes no overclaims', () => {
+    const { container } = renderRoute(<AboutPage />, '/about');
+    expect(container.textContent).not.toMatch(/experience learning/i);
+    expect(container.textContent).not.toMatch(/thousands of learners/i);
   });
 
-  it('displays core values', () => {
-    renderWithRouter(<AboutPage />);
-    expect(screen.getByText(/Excellence/i)).toBeInTheDocument();
-    expect(screen.getByText(/Innovation/i)).toBeInTheDocument();
-    expect(screen.getByText(/Inclusivity/i)).toBeInTheDocument();
-    expect(screen.getByText(/Collaboration/i)).toBeInTheDocument();
-    expect(screen.getByText(/Impact/i)).toBeInTheDocument();
-    expect(screen.getByText(/Integrity/i)).toBeInTheDocument();
-  });
-
-  it('displays leadership team section', () => {
-    renderWithRouter(<AboutPage />);
-    expect(screen.getByText(/Meet Our Distinguished Leadership/i)).toBeInTheDocument();
-    expect(screen.getByText(/Edmund N. O. Akogeram/i)).toBeInTheDocument();
-    expect(screen.getByText(/Barbara O. Asiamah/i)).toBeInTheDocument();
-    expect(screen.getByText(/Clifford O. Yeboah/i)).toBeInTheDocument();
-    expect(screen.getByText(/Clifford N. Sarpong/i)).toBeInTheDocument();
+  it('introduces the leadership team', () => {
+    renderRoute(<AboutPage />, '/about');
+    expect(
+      screen.getByRole('heading', { name: /Meet Our Distinguished Leadership/i }),
+    ).toBeInTheDocument();
+    for (const name of [
+      'Edmund N. O. Akogeram',
+      'Barbara O. Asiamah',
+      'Clifford O. Yeboah',
+      'Clifford N. Sarpong',
+    ]) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
   });
 });
