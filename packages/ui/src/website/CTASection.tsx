@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { fadeInUp, glowPulse } from '../lib/animations';
 import { cn } from '../lib/utils';
 
+import { SmartImage } from './SmartImage';
+
 export interface ICTASectionProps {
   title: string;
   description?: string;
@@ -34,7 +36,7 @@ export const CTASection: React.FC<ICTASectionProps> = ({
       {/* Background */}
       {backgroundImage ? (
         <div className="absolute inset-0">
-          <img src={backgroundImage} alt="Background" className="w-full h-full object-cover" />
+          <SmartImage src={backgroundImage} alt="" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-becc-accent/95 to-becc-accent/95"></div>
         </div>
       ) : (
@@ -82,7 +84,8 @@ export const CTASection: React.FC<ICTASectionProps> = ({
                   whileHover={{
                     scale: 1.05,
                     y: -5,
-                    boxShadow: '0 20px 40px color-mix(in srgb, var(--default-color) 30%, transparent)',
+                    boxShadow:
+                      '0 20px 40px color-mix(in srgb, var(--default-color) 30%, transparent)',
                   }}
                   whileTap={{ scale: 0.95 }}
                   {...glowPulse}

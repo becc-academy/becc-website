@@ -1,4 +1,4 @@
-import { ImgHTMLAttributes, useState } from 'react';
+import { ImgHTMLAttributes, type JSX, useState } from 'react';
 
 export interface IOptimizedImageProps extends ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -38,7 +38,7 @@ export const OptimizedImage = ({
   className = '',
   fallback = '/images/placeholder.png',
   ...props
-}: IOptimizedImageProps) => {
+}: IOptimizedImageProps): JSX.Element => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
 

@@ -4,6 +4,8 @@ import { Menu, X } from 'lucide-react';
 
 import { cn } from '../lib/utils';
 
+import { SmartImage } from './SmartImage';
+
 export interface INavLink {
   label: string;
   href: string;
@@ -26,17 +28,30 @@ export const Header: React.FC<IHeaderProps> = ({ logo, siteName, navLinks, class
   return (
     <header
       id="header"
-      className={cn('sticky top-0 z-50 shadow-sm transition-all duration-300', className)}
+      className={cn('sticky top-0 z-50 transition-all duration-300', className)}
       style={{ backgroundColor: 'var(--surface-color)' }}
     >
       <div className="container mx-auto px-4 xl:px-6">
-        <div className="flex items-center justify-between py-4">
+        <div className="flex h-[var(--header-height)] items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
-            {logo && <img src={logo.src} alt={logo.alt} className="h-10 w-auto" />}
-            <h1 className="text-xl font-bold" style={{ color: 'var(--heading-color)' }}>
-              {siteName}
-            </h1>
+          <Link
+            to="/"
+            aria-label={`${siteName} home`}
+            className="flex items-center transition-opacity hover:opacity-80"
+          >
+            {logo ? (
+              <SmartImage
+                src={logo.src}
+                alt={logo.alt}
+                className="h-12 w-auto sm:h-14"
+                priority
+                noSkeleton
+              />
+            ) : (
+              <span className="text-xl font-bold" style={{ color: 'var(--heading-color)' }}>
+                {siteName}
+              </span>
+            )}
           </Link>
 
           {/* Desktop Navigation */}

@@ -1,0 +1,19 @@
+# Single-page app routing for BECC Academy (Apache / StormerHost)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Do not let Apache add trailing slashes to page URLs
+  DirectorySlash Off
+
+  # /about/ -> /about (permanent), unless it is a real folder
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+  # Serve real files (images, CSS, JS, favicon) as they are
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+
+  # Everything else: serve index.html with status 200 (rewrite, not redirect)
+  RewriteRule ^ /index.html [L]
+</IfModule>

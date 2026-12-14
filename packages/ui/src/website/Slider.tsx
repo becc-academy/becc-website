@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { cn } from '../lib/utils';
 
+import { SmartImage } from './SmartImage';
+
 export interface ISlideItem {
   id: string | number;
   title: string;
@@ -96,7 +98,7 @@ export const Slider: React.FC<ISliderProps> = ({
                     </p>
                   )}
                   {currentSlide.cta && (
-                      <a
+                    <a
                       href={currentSlide.cta.href}
                       className="inline-block px-8 py-4 text-becc-accent font-semibold rounded-lg transition-all duration-300 hover:scale-105 shadow-lg"
                       style={{ backgroundColor: 'var(--surface-color)' }}
@@ -115,7 +117,7 @@ export const Slider: React.FC<ISliderProps> = ({
                     className="relative"
                   >
                     <div className="relative aspect-video rounded-lg overflow-hidden shadow-2xl">
-                      <img
+                      <SmartImage
                         src={currentSlide.image}
                         alt={currentSlide.title}
                         className="w-full h-full object-cover"

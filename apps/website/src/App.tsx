@@ -10,7 +10,9 @@ import ContactPage from '@/pages/ContactPage';
 import EventDetailsPage from '@/pages/EventDetailsPage';
 import EventsPage from '@/pages/EventsPage';
 import HomePage from '@/pages/HomePage';
+import PrivacyPolicyPage from '@/pages/PrivacyPolicyPage';
 import ProgramsPage from '@/pages/ProgramsPage';
+import SafeguardingPage from '@/pages/SafeguardingPage';
 import ServicesPage from '@/pages/ServicesPage';
 
 const App = (): JSX.Element => {
@@ -26,6 +28,8 @@ const App = (): JSX.Element => {
           <Route path="events/:eventId" element={<EventDetailsPage />} />
           <Route path="programs" element={<ProgramsPage />} />
           <Route path="services" element={<ServicesPage />} />
+          <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="safeguarding" element={<SafeguardingPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

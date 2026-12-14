@@ -2,7 +2,9 @@ import type { JSX } from 'react';
 import { motion } from 'framer-motion';
 import { Briefcase, Code, Lightbulb, Palette, Sparkles, Users } from 'lucide-react';
 
-import { CTASection, PageTitle, ServiceCard } from '@becc/ui';
+import { CTASection, PageTitle, ServiceAccordion, SmartImage } from '@becc/ui';
+
+import { usePageMeta } from '@/hooks/usePageMeta';
 
 // Animation variants
 const fadeInUp = {
@@ -20,19 +22,19 @@ const fadeInRight = {
   visible: { opacity: 1, x: 0 },
 };
 
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-};
-
 const ServicesPage = (): JSX.Element => {
+  usePageMeta({
+    title: 'Services',
+    description:
+      'Explore Becc Academy services: digital skills training, corporate training, mentorship, youth programs, creative workshops and innovation support.',
+    path: '/services',
+  });
+
   const services = [
     {
+      id: 'digital-skills',
+      image: '/assets/img/services/digital-skills.webp',
+      audience: 'For students, job seekers and career changers',
       icon: Code,
       title: 'Digital Skills Training',
       description:
@@ -50,6 +52,9 @@ const ServicesPage = (): JSX.Element => {
       },
     },
     {
+      id: 'corporate-training',
+      image: '/assets/img/services/corporate-training.webp',
+      audience: 'For companies, NGOs and public institutions',
       icon: Briefcase,
       title: 'Corporate Training',
       description:
@@ -67,6 +72,9 @@ const ServicesPage = (): JSX.Element => {
       },
     },
     {
+      id: 'mentorship',
+      image: '/assets/img/services/mentorship.webp',
+      audience: 'For learners and early-career professionals',
       icon: Users,
       title: 'Mentorship Programs',
       description:
@@ -80,10 +88,13 @@ const ServicesPage = (): JSX.Element => {
       ],
       link: {
         label: 'Find a Mentor',
-        href: '/programs',
+        href: '/contact',
       },
     },
     {
+      id: 'youth',
+      image: '/assets/img/services/youth.webp',
+      audience: 'For young learners aged 6 to 18',
       icon: Sparkles,
       title: 'Youth Programs',
       description:
@@ -97,10 +108,13 @@ const ServicesPage = (): JSX.Element => {
       ],
       link: {
         label: 'View Youth Programs',
-        href: '/programs',
+        href: '/programs#innovators-program',
       },
     },
     {
+      id: 'creative-workshops',
+      image: '/assets/img/services/creative-workshops.webp',
+      audience: 'For aspiring designers and content creators',
       icon: Palette,
       title: 'Creative Workshops',
       description:
@@ -118,6 +132,9 @@ const ServicesPage = (): JSX.Element => {
       },
     },
     {
+      id: 'innovation',
+      image: '/assets/img/services/innovation.webp',
+      audience: 'For aspiring founders and student innovators',
       icon: Lightbulb,
       title: 'Innovation & Entrepreneurship',
       description:
@@ -131,7 +148,7 @@ const ServicesPage = (): JSX.Element => {
       ],
       link: {
         label: 'Start Building',
-        href: '/programs',
+        href: '/programs#innovators-program',
       },
     },
   ];
@@ -161,9 +178,11 @@ const ServicesPage = (): JSX.Element => {
                 transition={{ duration: 0.6 }}
                 className="relative"
               >
-                <img
+                <SmartImage
                   src="/assets/img/service.jpeg"
-                  alt="BECC Academy Services"
+                  alt="Becc Academy Services"
+                  width={768}
+                  height={768}
                   className="rounded-2xl shadow-xl w-full h-auto"
                 />
               </motion.div>
@@ -187,7 +206,7 @@ const ServicesPage = (): JSX.Element => {
                   className="text-lg leading-relaxed mb-4"
                   style={{ color: 'var(--default-color)' }}
                 >
-                  At BECC Academy, we provide comprehensive learning solutions that combine
+                  At Becc Academy, we provide comprehensive learning solutions that combine
                   practical skills development with creative thinking and entrepreneurial mindset.
                   Our services are designed to meet the diverse needs of learners aged 6-30, from
                   coding basics to advanced professional development.
@@ -209,15 +228,20 @@ const ServicesPage = (): JSX.Element => {
             <motion.div
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true }}
-              variants={staggerContainer}
-              className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+              viewport={{ once: true, amount: 0.2 }}
+              variants={fadeInUp}
+              transition={{ duration: 0.6 }}
             >
-              {services.map((service, index) => (
-                <motion.div key={index} variants={fadeInUp} className="h-full">
-                  <ServiceCard {...service} />
-                </motion.div>
-              ))}
+              <ServiceAccordion
+                items={services.map(({ id, title, description, audience, image, link }) => ({
+                  id,
+                  title,
+                  description,
+                  audience,
+                  image,
+                  link,
+                }))}
+              />
             </motion.div>
           </div>
         </section>
@@ -229,7 +253,6 @@ const ServicesPage = (): JSX.Element => {
         description="Connect with our team to learn more about our programs and find the right path for you."
         primaryButton={{ label: 'Contact Us', href: '/contact' }}
       />
-
     </>
   );
 };

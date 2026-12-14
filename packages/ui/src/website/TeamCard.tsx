@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 
 import { cn } from '../lib/utils';
 
+import { SmartImage } from './SmartImage';
+
 export interface ISocialLink {
   icon: string;
   href: string;
@@ -43,7 +45,7 @@ export const TeamCard: React.FC<ITeamCardProps> = ({
         <div className="absolute inset-0 backface-hidden">
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden h-full">
             <div className="h-[280px] overflow-hidden">
-              <img
+              <SmartImage
                 src={image}
                 alt={name}
                 className="w-full h-full object-cover transition-transform duration-300 hover:scale-110"

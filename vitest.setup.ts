@@ -36,3 +36,36 @@ global.IntersectionObserver = class IntersectionObserver {
   }
   unobserve() {}
 } as any;
+
+// Newer Node versions ship their own `localStorage` global, which is unusable unless
+// Node is started with --localstorage-file and can hide jsdom's. Give every test a
+// working in-memory Storage so code using localStorage/sessionStorage (and
+// localforage) behaves the same on every machine.
+class MemoryStorage implements Storage {
+  private items = new Map<string, string>();
+  get length(): number {
+    return this.items.size;
+  }
+  clear(): void {
+    this.items.clear();
+  }
+  getItem(key: string): string | null {
+    return this.items.has(key) ? (this.items.get(key) as string) : null;
+  }
+  key(index: number): string | null {
+    return Array.from(this.items.keys())[index] ?? null;
+  }
+  removeItem(key: string): void {
+    this.items.delete(key);
+  }
+  setItem(key: string, value: string): void {
+    this.items.set(key, String(value));
+  }
+}
+
+for (const name of ['localStorage', 'sessionStorage'] as const) {
+  const store = new MemoryStorage();
+  for (const target of [globalThis, window]) {
+    Object.defineProperty(target, name, { configurable: true, writable: true, value: store });
+  }
+}

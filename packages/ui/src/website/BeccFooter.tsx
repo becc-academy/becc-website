@@ -4,12 +4,12 @@ import { Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
 import { Footer, IFooterProps } from './Footer';
 
 /**
- * BECC Academy branded footer with default content
+ * Becc Academy branded footer with default content
  * Use this component for consistent footer across all pages
  */
 export const BeccFooter: React.FC<Partial<IFooterProps>> = (props) => {
   const defaultProps: IFooterProps = {
-    logo: { src: '/assets/img/logo.png', alt: 'BECC Academy' },
+    logo: { src: '/assets/img/logo.png', alt: 'Becc Academy' },
     contact: {
       location: 'Accra, Ghana',
       phone: '+233 (0)20 123 3215',
@@ -47,21 +47,23 @@ export const BeccFooter: React.FC<Partial<IFooterProps>> = (props) => {
           { label: 'Programs', href: '/programs' },
           { label: 'Events', href: '/events' },
           { label: 'Contact', href: '/contact' },
+          { label: 'Privacy Policy', href: '/privacy-policy' },
+          { label: 'Child Safeguarding', href: '/safeguarding' },
         ],
       },
       {
         title: 'Our Services',
         links: [
-          { label: 'Digital Skills Training', href: '/services' },
-          { label: 'Corporate Training', href: '/services' },
-          { label: 'Mentorship Programs', href: '/services' },
-          { label: 'Youth Programs', href: '/services' },
-          { label: 'Creative Workshops', href: '/services' },
+          { label: 'Digital Skills Training', href: '/services#digital-skills' },
+          { label: 'Corporate Training', href: '/services#corporate-training' },
+          { label: 'Mentorship Programs', href: '/services#mentorship' },
+          { label: 'Youth Programs', href: '/services#youth' },
+          { label: 'Creative Workshops', href: '/services#creative-workshops' },
         ],
       },
     ],
     copyright: {
-      text: 'BECC Academy',
+      text: 'Becc Academy',
       year: new Date().getFullYear(),
     },
   };
